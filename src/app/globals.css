@@ -34,6 +34,14 @@ body {
   }
 }
 
+/* Rangée qui défile au doigt (rayons du catalogue) : pas de barre de défilement visible. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility input {
   @apply w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-[15px] outline-none transition focus:border-ink focus:ring-4 focus:ring-ink/10;
 }

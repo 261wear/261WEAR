@@ -5,6 +5,8 @@ import { shopProducts, shopSettings } from "@/lib/catalog";
 import { toCard } from "@/lib/card";
 import { CATALOG_PAGE_SIZE, catalogCategories, catalogPagePath, categorySlug, pageNumber } from "@/lib/shop-seo";
 import { jsonLd, pageUrls, siteUrl } from "@/lib/site";
+import { ActiveChipInView } from "./ActiveChipInView";
+import { BoltIcon, FilterIcon } from "./icons";
 import { ProductCard } from "./ProductCard";
 
 async function readCatalog(category?: string, rawPage = "1") {
@@ -49,23 +51,63 @@ export async function ShopCatalog({ category, rawPage = "1", paginated = false }
   ];
   // A compact window keeps navigation small even with thousands of products.
   const numbered = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const count = products.length.toLocaleString("fr-FR");
+  const plural = products.length > 1 ? "s" : "";
+  const chip = "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition";
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structured) }} />
-      <nav aria-label="Fil d’Ariane" className="flex flex-wrap gap-2 text-sm text-muted">
-        {breadcrumbs.map((item, i) => <span key={item.path}>{i > 0 && <span aria-hidden="true" className="mr-2">/</span>}<Link href={item.path} aria-current={i === breadcrumbs.length - 1 ? "page" : undefined} className="inline-block py-2 underline">{item.name}</Link></span>)}
+      {/* Bandeau encre, dans la continuité de l'en-tête : titre Anton, compteur en étiquette citron
+          penchée (comme #261Family), délais en une ligne. Le texte pour Google descend sous la grille. */}
+      <section className="bg-ink text-white">
+        <div className="mx-auto max-w-6xl px-4 pt-3 pb-8 sm:pt-5 sm:pb-12">
+          <nav aria-label="Fil d’Ariane" className="flex flex-wrap gap-2 text-sm text-white/60">
+            {breadcrumbs.map((item, i) => <span key={item.path}>{i > 0 && <span aria-hidden="true" className="mr-2">/</span>}<Link href={item.path} aria-current={i === breadcrumbs.length - 1 ? "page" : undefined} className="inline-block py-2 hover:text-white aria-[current=page]:text-white">{item.name}</Link></span>)}
+          </nav>
+          <h1 className="mt-3 sm:mt-5">
+            <span className="font-display block text-[clamp(2.75rem,13vw,5.5rem)] leading-[0.95]">{current?.name ?? "Le catalogue"}</span>
+            <span className="mt-2 block text-sm font-semibold text-white/70 sm:text-base">{current ? "à Antananarivo" : "Chaussures en ligne à Antananarivo"}{page > 1 ? ` — page ${page}` : ""}</span>
+          </h1>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <p className="font-display inline-block -rotate-3 rounded-lg bg-accent px-3 py-1.5 text-xl leading-none text-ink sm:text-2xl">{count} paire{plural}</p>
+            <p className="text-sm text-white/70">
+              Sur commande {settings.deliveryMinDays}–{settings.deliveryMaxDays} j ·{" "}
+              <Link href="/recherche?dispo=en_stock" className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
+                <BoltIcon size={14} />dispo de suite {settings.stockDeliveryMinDays}–{settings.stockDeliveryMaxDays} j
+              </Link>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Rayons sur une ligne qui défile au doigt (sur ordinateur, ils passent à la ligne) ; le rayon courant en citron. */}
+      <nav aria-label="Catégories de chaussures" className="mx-auto max-w-6xl">
+        <div className="no-scrollbar relative flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-4 md:flex-wrap md:overflow-visible">
+          {[{ slug: "", path: "/chaussures", name: "Tout", count: 0 }, ...categories].map((item) => {
+            const active = item.slug ? item.slug === current?.slug : !current;
+            return (
+              <Link key={item.path} href={item.path} aria-current={active ? "page" : undefined} className={`${chip} ${active ? "border-accent bg-accent text-ink" : "border-black/15 hover:border-ink/40"}`}>
+                {item.name}
+                {item.count > 0 && <span className={`text-xs font-medium tabular-nums ${active ? "text-ink/60" : "text-muted"}`}>{item.count.toLocaleString("fr-FR")}</span>}
+              </Link>
+            );
+          })}
+          <ActiveChipInView />
+        </div>
       </nav>
-      <h1 className="font-display mt-4 text-4xl leading-tight sm:text-6xl">{title}{page > 1 ? ` — page ${page}` : ""}</h1>
-      <p className="mt-4 max-w-3xl text-ink/75">{current ? `Découvre notre sélection ${current.name}. ` : "Découvre les chaussures de 261° WEAR, ta boutique en ligne à Tana, Madagascar. "}Choisis ton modèle et ta pointure, puis commande via WhatsApp. Livraison à Antananarivo en {settings.deliveryMinDays} à {settings.deliveryMaxDays} jours sur commande, ou en {settings.stockDeliveryMinDays} à {settings.stockDeliveryMaxDays} jours pour les paires déjà en stock.</p>
-      <nav aria-label="Catégories de chaussures" className="mt-6 flex flex-wrap gap-2">
-        <Link href="/chaussures" className="rounded-full border border-black/15 px-4 py-2 text-sm" aria-current={!current ? "page" : undefined}>Toutes les chaussures</Link>
-        {categories.map((item) => <Link key={item.slug} href={item.path} aria-current={item.slug === current?.slug ? "page" : undefined} className={`rounded-full border border-black/15 px-4 py-2 text-sm ${item.slug === current?.slug ? "bg-ink text-white" : ""}`}>{item.name} ({item.count})</Link>)}
-      </nav>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-2xl">{products.length} modèle{products.length > 1 ? "s" : ""}</h2>
-        <Link href={current ? `/recherche?cat=${encodeURIComponent(current.name)}` : "/recherche"} className="py-2 text-sm underline">Filtrer par pointure, prix ou disponibilité</Link>
+
+      {/* Barre collée sous l'en-tête pendant le défilement (113 px sur téléphone, recherche comprise ; 65 px dès md). */}
+      <div className="sticky top-[113px] z-20 border-y border-black/10 bg-paper md:top-[65px]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
+          <h2 className="font-display text-xl sm:text-2xl">{count} modèle{plural}</h2>
+          <Link href={current ? `/recherche?cat=${encodeURIComponent(current.name)}` : "/recherche"} aria-label="Filtrer par pointure, prix ou disponibilité" className="btn-dark px-4 py-2">
+            <FilterIcon size={16} />Filtrer
+          </Link>
+        </div>
       </div>
-      <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 lg:grid-cols-4">
+
+      <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:pb-14">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 lg:grid-cols-4">
         {shown.map((product, i) => <ProductCard key={product.id} product={toCard(product)} priority={i === 0} />)}
       </div>
       {!products.length && <p className="card mt-6 p-6">Le prochain catalogue arrive bientôt. <Link href="/contact" className="underline">Contacte-nous pour chercher une paire.</Link></p>}
@@ -74,7 +116,11 @@ export async function ShopCatalog({ category, rawPage = "1", paginated = false }
         {numbered.map((n) => <Link key={n} href={catalogPagePath(base, n)} aria-label={`Page ${n}`} aria-current={page === n ? "page" : undefined} className={`rounded-full border border-black/15 px-4 py-3 text-sm ${n === page ? "bg-ink text-white" : ""}`}>{n}</Link>)}
         {page < pages && <Link rel="next" href={catalogPagePath(base, page + 1)} className="rounded-full border border-black/15 px-4 py-3 text-sm">Suivante</Link>}
       </nav>}
-      <p className="mt-8 text-sm text-muted">Une question sur une paire ? <Link href="/contact" className="underline">Contacte la boutique</Link> ou consulte <Link href="/faq" className="underline">les questions fréquentes</Link>.</p>
+      <div className="mt-12 max-w-3xl border-t border-black/10 pt-6 text-sm text-muted">
+        <p>{current ? `${current.name} chez 261° WEAR, ` : "261° WEAR, "}boutique de chaussures en ligne à Antananarivo, Madagascar. Choisis ton modèle et ta pointure, commande sur WhatsApp et paie en ariary : livraison à Tana en {settings.deliveryMinDays} à {settings.deliveryMaxDays} jours sur commande, ou en {settings.stockDeliveryMinDays} à {settings.stockDeliveryMaxDays} jours pour les paires déjà en stock.</p>
+        <p className="mt-3">Une question sur une paire ? <Link href="/contact" className="underline">Contacte la boutique</Link> ou consulte <Link href="/faq" className="underline">les questions fréquentes</Link>.</p>
+      </div>
     </div>
+    </>
   );
 }
