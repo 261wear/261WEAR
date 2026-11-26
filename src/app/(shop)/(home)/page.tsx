@@ -61,13 +61,19 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-        <h1 className="font-display max-w-4xl text-3xl leading-tight sm:text-5xl">261° WEAR, boutique de chaussures en ligne à Antananarivo</h1>
-        <p className="mt-4 max-w-3xl text-ink/75">À Tana, Madagascar, choisis ta paire, ta pointure et commande sur WhatsApp. Les prix sont en ariary : livraison en {settings.deliveryMinDays} à {settings.deliveryMaxDays} jours sur commande, ou en {settings.stockDeliveryMinDays} à {settings.stockDeliveryMaxDays} jours pour les paires disponibles de suite.</p>
-        <div className="mt-5 flex flex-wrap gap-5 text-sm font-semibold underline">
-          <Link href="/chaussures" className="py-2">Toutes les chaussures</Link>
-          <Link href="/a-propos" className="py-2">La boutique</Link>
-          <Link href="/contact" className="py-2">Nous contacter</Link>
+      {/* Le h1 garde les mots que l'on tape dans Google (chaussures, Antananarivo), en deux lignes courtes. */}
+      <section className="mx-auto max-w-3xl px-4 py-10 text-center sm:py-14">
+        <p className="text-xs font-semibold tracking-[0.2em] text-ink/60 uppercase">261° WEAR · Boutique en ligne</p>
+        <h1 className="font-display mt-3 text-[clamp(1.75rem,7.5vw,3rem)] leading-[1.1] text-balance">Tes chaussures, livrées à Antananarivo</h1>
+        <p className="mx-auto mt-4 max-w-xl text-ink/75 text-pretty">
+          Boutique de chaussures en ligne : choisis ta paire et ta pointure, commande sur WhatsApp, paie en ariary.
+          Livrée en {settings.deliveryMinDays}–{settings.deliveryMaxDays} jours, ou {settings.stockDeliveryMinDays}–{settings.stockDeliveryMaxDays} jours si elle est dispo de suite.
+        </p>
+        {/* Trois boutons de même largeur, sur une ligne dès 320 px. */}
+        <div className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2 text-sm font-semibold">
+          <Link href="/chaussures" className="btn-dark px-2 py-2.5">Catalogue</Link>
+          <Link href="/a-propos" className="inline-flex items-center justify-center rounded-full border border-ink/15 px-2 py-2.5 hover:border-ink/40">Boutique</Link>
+          <Link href="/contact" className="inline-flex items-center justify-center rounded-full border border-ink/15 px-2 py-2.5 hover:border-ink/40">Contact</Link>
         </div>
       </section>
 

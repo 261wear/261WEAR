@@ -207,13 +207,14 @@ body {
   }
 }
 
-/* Bulle WhatsApp flottante. Sur téléphone, elle s'efface tant que le bouton « Commander » du hero
-   est à l'écran (HeroShowcase pose data-hero-cta sur <html>) : elle le recouvrait. */
+/* Bulle WhatsApp flottante. Sur téléphone et tablette, elle s'efface tant que le bouton « Commander »
+   du hero est à l'écran (HeroShowcase pose data-hero-cta sur <html>) : elle le recouvrait, jusqu'à
+   1023 px (en 768 px, le bouton finit au bord droit, sous la bulle). */
 [data-wa-float] {
   transition: opacity 0.2s, visibility 0.2s, translate 0.2s, scale 0.15s;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 1023px) {
   html[data-hero-cta] [data-wa-float] {
     opacity: 0;
     visibility: hidden;

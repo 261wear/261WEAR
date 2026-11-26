@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Logo } from "@/components/Logo";
+import { MobileMenu, type NavLink } from "@/components/MobileMenu";
 import { SearchBox } from "@/components/SearchBox";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { SocialLinks } from "@/components/SocialLinks";
@@ -15,6 +16,13 @@ import { jsonLd } from "@/lib/site";
 // after a back-office change, and once a day (date-based badges count in days).
 export const revalidate = 86400;
 
+const NAV: NavLink[] = [
+  { href: "/chaussures", label: "Catalogue" },
+  { href: "/contact", label: "Contact" },
+  { href: "/suivi", label: "Suivi" },
+  { href: "/guide-des-tailles", label: "Tailles" },
+];
+
 export default async function ShopLayout({ children }: LayoutProps<"/">) {
   const [settings, popular, products] = await Promise.all([shopSettings(), popularCategories(), shopProducts()]);
   const categories = catalogCategories(products);
@@ -27,18 +35,21 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
         Sur commande en {settings.deliveryMinDays}–{settings.deliveryMaxDays} j · Disponible de suite en {settings.stockDeliveryMinDays}–{settings.stockDeliveryMaxDays} j à Tana
       </div>
       <header className="sticky top-0 z-30 border-b border-white/10 bg-ink text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
-          <Logo />
-          <div className="order-last w-full md:order-none md:w-auto md:flex-1">
+        {/* Téléphone : burger | logo centré | case vide de même largeur (le logo tombe pile au milieu),
+            recherche en dessous. À partir de md : logo, recherche, liens sur une ligne. */}
+        <div className="mx-auto grid max-w-6xl grid-cols-[2.75rem_1fr_2.75rem] items-center gap-y-2 px-4 py-2 md:flex md:gap-x-6 md:py-2.5">
+          <MobileMenu links={NAV} />
+          <Logo className="justify-self-center md:justify-self-auto" />
+          <span aria-hidden="true" className="md:hidden" />
+          <div className="col-span-3 md:flex-1">
             <Suspense fallback={<div className="h-11 rounded-full bg-white" aria-hidden="true" />}>
               <SearchBox popular={popular} />
             </Suspense>
           </div>
-          <nav aria-label="Principal" className="ml-auto flex items-center gap-1 text-sm font-medium md:ml-0">
-            <Link href="/chaussures" className="rounded-full px-3 py-2 hover:text-accent">Catalogue</Link>
-            <Link href="/contact" className="rounded-full px-3 py-2 hover:text-accent">Contact</Link>
-            <Link href="/suivi" className="rounded-full px-3 py-2 hover:text-accent">Suivi</Link>
-            <Link href="/guide-des-tailles" className="hidden rounded-full px-3 py-2 hover:text-accent lg:block">Tailles</Link>
+          <nav aria-label="Principal" className="hidden items-center gap-1 text-sm font-medium md:flex">
+            {NAV.map((l) => (
+              <Link key={l.href} href={l.href} className={`rounded-full px-3 py-2 hover:text-accent ${l.href === "/guide-des-tailles" ? "hidden lg:block" : ""}`}>{l.label}</Link>
+            ))}
           </nav>
         </div>
       </header>

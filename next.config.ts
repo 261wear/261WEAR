@@ -8,13 +8,11 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
   // Fonts of the framed social photos, read from disk at request time.
   outputFileTracingIncludes: { "/api/studio": ["./src/assets/fonts/*.ttf"] },
-  experimental: {
-    // Tailwind's stylesheet (~12 KB compressed) goes inside the page instead of
-    // a separate file: one network round trip less before the first paint,
-    // which matters on Malagasy mobile networks and for first-time visitors
-    // coming from social posts.
-    inlineCss: true,
-  },
+  // Pas de `experimental.inlineCss` : la feuille Tailwind (75 Ko) était recopiée
+  // dans chaque page, une fois en <style> et deux fois dans les données RSC. Une
+  // fiche pesait ~500 Ko dont ~370 de CSS : chaque régénération coûtait ~60
+  // écritures ISR sur Vercel (comptées par 8 Ko), et chaque navigation
+  // retéléchargeait ce CSS. En fichier séparé, le navigateur le garde en cache.
 };
 
 export default nextConfig;

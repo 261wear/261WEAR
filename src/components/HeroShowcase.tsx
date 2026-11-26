@@ -33,7 +33,8 @@ function shuffled<T>(a: readonly T[]): T[] {
   return r;
 }
 
-const ghostSize = (word: string) => `min(15vw, 13rem, calc(96vw / ${Math.max(word.length, 3)} * 1.45))`;
+// Plafonné à 9 rem : depuis qu'il n'est plus caché sous la photo, un nom de 13 rem écrasait l'écran d'ordinateur.
+const ghostSize = (word: string) => `min(15vw, 9rem, calc(96vw / ${Math.max(word.length, 3)} * 1.45))`;
 
 export function HeroShowcase({ pairs }: { pairs: HeroPair[] }) {
   const root = useRef<HTMLElement>(null);
@@ -218,12 +219,13 @@ export function HeroShowcase({ pairs }: { pairs: HeroPair[] }) {
         style={{ transform: "rotate(-14deg)", opacity: 0.11, display: first.logo ? "block" : "none" }}
       />
 
-      {/* Le nom du modèle, en grand, au-dessus de la photo : la plaque en recouvre le bas, rien ne passe par-dessus la paire. */}
+      {/* Le nom de la marque, en grand, au-dessus de la photo et en entier : la plaque le recouvrait à moitié
+          (marge de -0,3 em), et sur téléphone, où la photo est zoomée, on ne lisait plus que le haut des lettres. */}
       <div
         data-ghost
         aria-hidden="true"
-        className="font-display pointer-events-none relative z-0 mt-2 text-center leading-[0.85] whitespace-nowrap text-black/[0.16] uppercase select-none"
-        style={{ fontSize: ghostSize(first.ghost), marginBottom: "-0.3em" }}
+        className="font-display pointer-events-none relative z-0 mt-2 mb-2 text-center leading-[0.9] whitespace-nowrap text-black/[0.2] uppercase select-none sm:mb-3"
+        style={{ fontSize: ghostSize(first.ghost) }}
       >
         {first.ghost}
       </div>
